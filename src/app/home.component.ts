@@ -21,9 +21,12 @@ import { AuthService } from './auth.service';
         <p class="muted">Este es el inicio de tu plataforma de trazabilidad.</p>
       </section>
       <section class="quick-actions">
-        <a class="dashboard-card accent" routerLink="/catalogos"><span>01</span><h2>Catálogos</h2><p>Administra materias primas, productos y proveedores.</p><b>Gestionar →</b></a>
+        <a class="dashboard-card accent" routerLink="/catalogos"><span>01</span><h2>Catálogos</h2><p>{{ auth.isAdmin ? 'Administra materias primas, productos y proveedores.' : 'Consulta materias primas, productos y proveedores.' }}</p><b>{{ auth.isAdmin ? 'Gestionar →' : 'Consultar →' }}</b></a>
         <a class="dashboard-card" routerLink="/trazabilidad"><span>02</span><h2>Trazabilidad</h2><p>Consulta el recorrido de lotes hacia atrás o adelante.</p><b>Consultar →</b></a>
-        <a class="dashboard-card" routerLink="/operaciones"><span>03</span><h2>Operaciones</h2><p>Registra recepciones, producciones y controles de calidad.</p><b>Registrar →</b></a>
+        <a class="dashboard-card" routerLink="/operaciones"><span>03</span><h2>Operaciones</h2><p>{{ auth.isAdmin ? 'Registra recepciones y producciones.' : 'Registra recepciones, producciones y controles de calidad.' }}</p><b>Registrar →</b></a>
+        @if (auth.isAdmin) {
+          <a class="dashboard-card" routerLink="/usuarios"><span>04</span><h2>Usuarios</h2><p>Crea cuentas de administradores y supervisores.</p><b>Crear usuario →</b></a>
+        }
       </section>
     </main>
   `

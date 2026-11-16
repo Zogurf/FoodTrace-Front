@@ -8,6 +8,15 @@ export interface OperacionResponse {
   estado?: string;
 }
 
+export interface ControlCalidad {
+  id: number;
+  responsable: string;
+  evidencia: string | null;
+  observacion: string;
+  fecha: string;
+  dictamen: 'APROBADO' | 'RECHAZADO';
+}
+
 @Injectable({ providedIn: 'root' })
 export class OperacionesService {
   private readonly http = inject(HttpClient);
@@ -32,12 +41,24 @@ export class OperacionesService {
     return this.http.post<OperacionResponse>(`${this.apiUrl}/trazabilidad/producciones`, value);
   }
 
+  historial(tipo: 'produccion' | 'entrada', id: number): Observable<ControlCalidad[]> {
+    const ruta = tipo === 'entrada' ? 'entrada' : 'lote';
+    return this.http.get<ControlCalidad[]>(`${this.apiUrl}/calidad/controles/${ruta}/${id}`);
+  }
+
+  controlarEntrada(value: {
+    loteEntradaId: number; evidencia: string; observacion: string;
+    dictamen: 'APROBADO' | 'RECHAZADO';
+  }): Observable<ControlCalidad> {
+    return this.http.post<ControlCalidad>(`${this.apiUrl}/calidad/controles/entrada`, value);
+  }
+
   controlarCalidad(value: {
     loteProduccionId: number;
     evidencia?: string;
     observacion: string;
     dictamen: 'APROBADO' | 'RECHAZADO';
-  }): Observable<OperacionResponse> {
-    return this.http.post<OperacionResponse>(`${this.apiUrl}/calidad/controles`, value);
+  }): Observable<ControlCalidad> {
+    return this.http.post<ControlCalidad>(`${this.apiUrl}/calidad/controles`, value);
   }
 }

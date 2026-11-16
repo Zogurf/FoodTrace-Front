@@ -13,6 +13,13 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface RegisterRequest {
+  nombres: string;
+  apellidos: string;
+  username: string;
+  password: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -24,6 +31,19 @@ export class AuthService {
       tap((response) => localStorage.setItem(this.storageKey, JSON.stringify(response)))
     );
   }
+
+  register(request: RegisterRequest): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/register`, request).pipe(
+      tap(response => localStorage.setItem(this.storageKey, JSON.stringify(response)))
+    );
+  }
+
+  createUser(request: RegisterRequest & { rol: 'ADMIN' | 'SUPERVISOR' }): Observable<AuthResponse> {
+    // Creating another account must never replace the administrator's session.
+    return this.http.post<AuthResponse>(`${this.apiUrl}/usuarios`, request);
+  }
+
+  get isAdmin(): boolean { return this.session?.rol === 'ADMIN'; }
 
   logout(): void {
     localStorage.removeItem(this.storageKey);

@@ -1,12 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from './auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <main class="auth-layout">
       <section class="brand-panel">
@@ -30,6 +30,7 @@ import { AuthService } from './auth.service';
               {{ loading ? 'Ingresando...' : 'Ingresar' }}
             </button>
           </form>
+          <p class="auth-switch">¿No tienes cuenta? <a class="secondary-link" routerLink="/registro">Registrarte como supervisor</a></p>
         </div>
       </section>
     </main>
@@ -44,12 +45,13 @@ export class LoginComponent {
   error = '';
 
   submit(): void {
+    if (this.loading || !this.username.trim() || !this.password) return;
     this.loading = true;
     this.error = '';
     this.auth.login({ username: this.username.trim(), password: this.password }).subscribe({
       next: () => this.router.navigateByUrl('/home'),
-      error: (response: { error?: { message?: string } }) => {
-        this.error = response.error?.message ?? 'No se pudo iniciar sesión. Verifica tus datos.';
+      error: (response: { error?: { error?: string; message?: string } }) => {
+        this.error = response.error?.error ?? response.error?.message ?? 'No se pudo iniciar sesión. Verifica tus datos.';
         this.loading = false;
       }
     });

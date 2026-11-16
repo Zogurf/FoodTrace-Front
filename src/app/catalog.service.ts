@@ -53,4 +53,21 @@ export class CatalogService {
   createProducto(value: { nombre: string; descripcion: string }): Observable<Producto> {
     return this.http.post<Producto>(`${this.apiUrl}/catalogos/productos`, value);
   }
+  updateProveedor(id: number, value: { ruc: number; nombre: string; calificacion: number }): Observable<Proveedor> {
+    return this.http.put<Proveedor>(`${this.apiUrl}/catalogos/proveedores/${id}`, value);
+  }
+
+  updateMateria(id: number, value: { nombre: string; descripcion: string; unidadMedida: string }): Observable<Materia> {
+    return this.http.put<Materia>(`${this.apiUrl}/catalogos/materias-primas/${id}`, value);
+  }
+
+  updateProducto(id: number, value: { nombre: string; descripcion: string }): Observable<Producto> {
+    return this.http.put<Producto>(`${this.apiUrl}/catalogos/productos/${id}`, value);
+  }
+
+  deactivate(tipo: 'materias' | 'productos' | 'proveedores', id: number): Observable<void> {
+    const recurso = tipo === 'materias' ? 'materias-primas' : tipo;
+    return this.http.delete<void>(`${this.apiUrl}/catalogos/${recurso}/${id}`);
+  }
+
 }
