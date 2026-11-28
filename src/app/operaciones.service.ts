@@ -20,7 +20,7 @@ export interface ControlCalidad {
 @Injectable({ providedIn: 'root' })
 export class OperacionesService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api';
+  private readonly apiUrl = '/api';
 
   recibir(value: {
     proveedorId: number;

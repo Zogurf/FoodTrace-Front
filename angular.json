@@ -22,7 +22,7 @@
           },
           "configurations": {
             "production": {
-              "optimization": true,
+              "optimization": { "fonts": false },
               "outputHashing": "all"
             },
             "development": {
@@ -35,6 +35,7 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
+          "options": { "proxyConfig": "proxy.conf.json" },
           "configurations": {
             "production": {
               "buildTarget": "foodtrace-front:build:production"

@@ -34,7 +34,7 @@ export interface TraceForward {
 @Injectable({ providedIn: 'root' })
 export class TrazabilidadService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/trazabilidad';
+  private readonly apiUrl = '/api/trazabilidad';
 
   haciaAtras(id: number): Observable<TraceBack> {
     return this.http.get<TraceBack>(`${this.apiUrl}/hacia-atras/${id}`);

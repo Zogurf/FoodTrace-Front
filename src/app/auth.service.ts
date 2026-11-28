@@ -23,7 +23,7 @@ export interface RegisterRequest {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/auth';
+  private readonly apiUrl = '/api/auth';
   private readonly storageKey = 'foodtrace-auth';
 
   login(request: LoginRequest): Observable<AuthResponse> {

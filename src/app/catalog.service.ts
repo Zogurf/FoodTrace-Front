@@ -28,7 +28,7 @@ export interface Producto {
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api';
+  private readonly apiUrl = '/api';
 
   get proveedores(): Observable<Proveedor[]> {
     return this.http.get<Proveedor[]>(`${this.apiUrl}/catalogos/proveedores`);
