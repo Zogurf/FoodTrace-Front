@@ -119,3 +119,12 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .readonly-catalog { grid-template-columns: 1fr; }
 .cancel-edit { margin-top: 12px; }
 .feedback { margin: 0 0 24px; }
+
+.field-error {
+  display: block;
+  color: #b54040;
+  font-size: 13px;
+  font-weight: 400;
+}
+.field-error:not(:empty) { margin-top: 6px; }
+:is(input, select, textarea)[aria-invalid="true"] { border-color: #b54040; }

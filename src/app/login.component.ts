@@ -3,10 +3,12 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from './auth.service';
 
+import { FieldErrorComponent } from './field-error.component';
+
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, FieldErrorComponent, RouterLink],
   template: `
     <main class="auth-layout">
       <section class="brand-panel">
@@ -20,13 +22,19 @@ import { AuthService } from './auth.service';
           <p class="eyebrow">BIENVENIDO</p>
           <h2>Iniciar sesión</h2>
           <p class="muted">Ingresa tus credenciales para continuar.</p>
-          <form (ngSubmit)="submit()">
+          <form #loginForm="ngForm" (ngSubmit)="loginForm.valid && submit()">
             <label for="username">Usuario</label>
-            <input id="username" name="username" [(ngModel)]="username" autocomplete="username" required>
+            <input id="username" name="username" [(ngModel)]="username" autocomplete="username" required pattern="[\\s\\S]*\\S[\\s\\S]*"
+              #usernameField="ngModel"
+              [attr.aria-invalid]="(usernameField.dirty || usernameField.touched) && (usernameField.invalid) ? true : null" aria-describedby="username-error">
+              <app-field-error id="username-error" [control]="usernameField" requiredMessage="Ingresa tu usuario." patternMessage="Ingresa al menos un carácter distinto de un espacio." />
             <label for="password">Contraseña</label>
-            <input id="password" name="password" [(ngModel)]="password" type="password" autocomplete="current-password" required>
+            <input id="password" name="password" [(ngModel)]="password" type="password" autocomplete="current-password" required pattern="[\\s\\S]*\\S[\\s\\S]*"
+              #passwordField="ngModel"
+              [attr.aria-invalid]="(passwordField.dirty || passwordField.touched) && (passwordField.invalid) ? true : null" aria-describedby="password-error">
+              <app-field-error id="password-error" [control]="passwordField" requiredMessage="Ingresa tu contraseña." patternMessage="Ingresa al menos un carácter distinto de un espacio." />
             @if (error) { <p class="error">{{ error }}</p> }
-            <button type="submit" [disabled]="loading || !username || !password">
+            <button type="submit" [disabled]="loading || loginForm.invalid">
               {{ loading ? 'Ingresando...' : 'Ingresar' }}
             </button>
           </form>

@@ -8,10 +8,12 @@ import { AuthService } from './auth.service';
 type Tab = 'materias' | 'productos' | 'proveedores';
 type Registro = Materia | Producto | Proveedor;
 
+import { FieldErrorComponent } from './field-error.component';
+
 @Component({
   selector: 'app-catalogos',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, FieldErrorComponent, RouterLink],
   template: `
     <main class="shell">
       <header class="topbar">
@@ -45,15 +47,35 @@ type Registro = Materia | Producto | Proveedor;
             <p class="eyebrow">{{ editingId === null ? 'NUEVO REGISTRO' : 'EDITAR REGISTRO' }}</p>
             <h2>{{ editingId === null ? 'Registrar' : 'Editar' }} {{ singular }}</h2>
             <fieldset [disabled]="saving || pending !== null">
-              <label>Nombre<input name="nombre" [(ngModel)]="model.nombre" required [maxlength]="tab === 'proveedores' ? 150 : 120"></label>
+              <label>Nombre<input name="nombre" [(ngModel)]="model.nombre" required [maxlength]="tab === 'proveedores' ? 150 : 120" pattern="[\\s\\S]*\\S[\\s\\S]*"
+                #nombreField="ngModel"
+                [attr.aria-invalid]="(nombreField.dirty || nombreField.touched) && (nombreField.invalid) ? true : null" aria-describedby="nombre-error">
+                <app-field-error id="nombre-error" [control]="nombreField" requiredMessage="Ingresa un nombre." patternMessage="Ingresa al menos un carácter distinto de un espacio." />
+              </label>
               @if (tab === 'proveedores') {
-                <label>RUC<input name="ruc" type="number" min="1" step="1" [(ngModel)]="model.ruc" required></label>
-                <label>Calificación<select name="calificacion" [(ngModel)]="model.calificacion">@for (rating of ratings; track rating) { <option [ngValue]="rating">{{ rating }}</option> }</select></label>
+                <label>RUC<input name="ruc" type="number" min="1" step="1" [(ngModel)]="model.ruc" required pattern="[1-9][0-9]*" max="9007199254740991"
+                  #rucField="ngModel"
+                  [attr.aria-invalid]="(rucField.dirty || rucField.touched) && (rucField.invalid) ? true : null" aria-describedby="ruc-error">
+                  <app-field-error id="ruc-error" [control]="rucField" requiredMessage="Ingresa el RUC." patternMessage="Ingresa un número entero positivo." />
+                </label>
+                <label>Calificación<select name="calificacion" [(ngModel)]="model.calificacion" required
+                  #calificacionField="ngModel"
+                  [attr.aria-invalid]="(calificacionField.dirty || calificacionField.touched) && (calificacionField.invalid) ? true : null" aria-describedby="calificacion-error">@for (rating of ratings; track rating) { <option [ngValue]="rating">{{ rating }}</option> }</select>
+                  <app-field-error id="calificacion-error" [control]="calificacionField" requiredMessage="Selecciona una calificación." />
+                </label>
               } @else {
                 @if (tab === 'materias') {
-                  <label>Unidad de medida<select name="unidad" [(ngModel)]="model.unidadMedida"><option value="KG">Kilogramos</option><option value="L">Litros</option><option value="UNIDAD">Unidad</option></select></label>
+                  <label>Unidad de medida<select name="unidad" [(ngModel)]="model.unidadMedida" required
+                    #unidadField="ngModel"
+                    [attr.aria-invalid]="(unidadField.dirty || unidadField.touched) && (unidadField.invalid) ? true : null" aria-describedby="unidad-error"><option value="KG">Kilogramos</option><option value="L">Litros</option><option value="UNIDAD">Unidad</option></select>
+                    <app-field-error id="unidad-error" [control]="unidadField" requiredMessage="Selecciona una unidad de medida." />
+                  </label>
                 }
-                <label>Descripción<textarea name="descripcion" [(ngModel)]="model.descripcion" [maxlength]="tab === 'materias' ? 500 : 255"></textarea></label>
+                <label>Descripción<textarea name="descripcion" [(ngModel)]="model.descripcion" [maxlength]="tab === 'materias' ? 500 : 255"
+                  #descripcionField="ngModel"
+                  [attr.aria-invalid]="(descripcionField.dirty || descripcionField.touched) && (descripcionField.invalid) ? true : null" aria-describedby="descripcion-error"></textarea>
+                  <app-field-error id="descripcion-error" [control]="descripcionField" />
+                </label>
               }
             </fieldset>
             <button type="submit" [disabled]="saving || catalogForm.invalid || pending !== null">{{ saving ? 'Guardando...' : editingId === null ? 'Guardar registro' : 'Guardar cambios' }}</button>

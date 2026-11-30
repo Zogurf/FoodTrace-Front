@@ -3,10 +3,12 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from './auth.service';
 
+import { FieldErrorComponent } from './field-error.component';
+
 @Component({
   selector: 'app-usuarios',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, FieldErrorComponent, RouterLink],
   template: `
     <main class="shell">
       <header class="topbar">
@@ -25,17 +27,40 @@ import { AuthService } from './auth.service';
       <form #userForm="ngForm" class="panel user-form" (ngSubmit)="userForm.valid && submit(userForm)">
         <fieldset [disabled]="saving">
           <div class="two-fields">
-            <label>Nombres<input name="nombres" [(ngModel)]="user.nombres" required autocomplete="given-name"></label>
-            <label>Apellidos<input name="apellidos" [(ngModel)]="user.apellidos" required autocomplete="family-name"></label>
+            <label>Nombres<input name="nombres" [(ngModel)]="user.nombres" required autocomplete="given-name" pattern="[\\s\\S]*\\S[\\s\\S]*"
+              #nombresField="ngModel"
+              [attr.aria-invalid]="(nombresField.dirty || nombresField.touched) && (nombresField.invalid) ? true : null" aria-describedby="nombres-error">
+              <app-field-error id="nombres-error" [control]="nombresField" requiredMessage="Ingresa los nombres." patternMessage="Ingresa al menos un carácter distinto de un espacio." />
+            </label>
+            <label>Apellidos<input name="apellidos" [(ngModel)]="user.apellidos" required autocomplete="family-name" pattern="[\\s\\S]*\\S[\\s\\S]*"
+              #apellidosField="ngModel"
+              [attr.aria-invalid]="(apellidosField.dirty || apellidosField.touched) && (apellidosField.invalid) ? true : null" aria-describedby="apellidos-error">
+              <app-field-error id="apellidos-error" [control]="apellidosField" requiredMessage="Ingresa los apellidos." patternMessage="Ingresa al menos un carácter distinto de un espacio." />
+            </label>
           </div>
-          <label>Usuario<input name="username" [(ngModel)]="user.username" required minlength="4" maxlength="80" autocomplete="username"></label>
+          <label>Usuario<input name="username" [(ngModel)]="user.username" required minlength="4" maxlength="80" autocomplete="username" [pattern]="usernamePattern"
+            #usernameField="ngModel"
+            [attr.aria-invalid]="(usernameField.dirty || usernameField.touched) && (usernameField.invalid) ? true : null" aria-describedby="username-error">
+            <app-field-error id="username-error" [control]="usernameField" requiredMessage="Ingresa un usuario." patternMessage="Ingresa al menos 4 caracteres sin contar los espacios de los extremos." />
+          </label>
           <p class="muted form-hint">Entre 4 y 80 caracteres.</p>
-          <label>Contraseña<input name="password" type="password" [(ngModel)]="user.password" required minlength="8" maxlength="120" autocomplete="new-password"></label>
+          <label>Contraseña<input name="password" type="password" [(ngModel)]="user.password" required minlength="8" maxlength="120" autocomplete="new-password" pattern="[\\s\\S]*\\S[\\s\\S]*"
+            #passwordField="ngModel"
+            [attr.aria-invalid]="(passwordField.dirty || passwordField.touched) && (passwordField.invalid) ? true : null" aria-describedby="password-error">
+            <app-field-error id="password-error" [control]="passwordField" requiredMessage="Ingresa una contraseña." patternMessage="Ingresa al menos un carácter distinto de un espacio." />
+          </label>
           <p class="muted form-hint">Entre 8 y 120 caracteres.</p>
-          <label>Confirmar contraseña<input name="confirmation" type="password" [(ngModel)]="confirmation" required autocomplete="new-password"></label>
-          @if (confirmation && confirmation !== user.password) { <p class="error" role="alert">Las contraseñas no coinciden.</p> }
+          <label>Confirmar contraseña<input name="confirmation" type="password" [(ngModel)]="confirmation" required autocomplete="new-password"
+            #confirmationField="ngModel"
+            [attr.aria-invalid]="(confirmationField.dirty || confirmationField.touched) && (confirmationField.invalid || (confirmation && confirmation !== user.password ? 'Las contraseñas no coinciden.' : '')) ? true : null" aria-describedby="confirmation-error">
+            <app-field-error id="confirmation-error" [control]="confirmationField" requiredMessage="Confirma la contraseña." [extraMessage]="confirmation && confirmation !== user.password ? 'Las contraseñas no coinciden.' : ''" />
+          </label>
           @if (adminMode) {
-            <label>Rol<select name="rol" [(ngModel)]="rol" required><option value="SUPERVISOR">Supervisor</option><option value="ADMIN">Administrador</option></select></label>
+            <label>Rol<select name="rol" [(ngModel)]="rol" required
+              #rolField="ngModel"
+              [attr.aria-invalid]="(rolField.dirty || rolField.touched) && (rolField.invalid) ? true : null" aria-describedby="rol-error"><option value="SUPERVISOR">Supervisor</option><option value="ADMIN">Administrador</option></select>
+              <app-field-error id="rol-error" [control]="rolField" requiredMessage="Selecciona un rol." />
+            </label>
           }
         </fieldset>
         @if (error) { <p class="error" role="alert">{{ error }}</p> }
@@ -52,6 +77,7 @@ export class UsuariosComponent {
   user = { nombres: '', apellidos: '', username: '', password: '' };
   confirmation = '';
   rol: 'ADMIN' | 'SUPERVISOR' = 'SUPERVISOR';
+  readonly usernamePattern = /^\s*\S(?:[\s\S]{2,}\S)\s*$/;
   saving = false; error = ''; message = '';
 
   submit(form: NgForm): void {
